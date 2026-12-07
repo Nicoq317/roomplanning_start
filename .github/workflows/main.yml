@@ -3,10 +3,26 @@ name: CI Workflow
 on: push
 
 jobs:
-  test_html:
+    test_html:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "A"
+      - uses: actions/checkout@v7
+
+      - run: |
+          curl -fsS \
+            -H "Content-Type: text/html; charset=utf-8" \
+            --data-binary @room_planning.html \
+            "https://validator.w3.org/nu/?out=json" \
+            > result.json
+
+          cat result.json
+
+          if grep -Eq '"type"[[:space:]]*:[[:space:]]*"(error|non-document-error)"' result.json; then
+            echo "HTML validation failed!"
+            exit 1
+          fi
+
+          echo "HTML validation successful!"
 
   test_js:
     runs-on: ubuntu-latest
