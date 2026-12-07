@@ -10,6 +10,8 @@ jobs:
 
       - run: |
           curl -fsS \
+            --retry 5 \
+            --retry-delay 30 \
             -H "Content-Type: text/html; charset=utf-8" \
             --data-binary @room_planning.html \
             "https://validator.w3.org/nu/?out=json" \
@@ -50,7 +52,7 @@ jobs:
 
           echo "JavaScript validation successful!"
 
-   build:
+  build:
     needs: [test_html, test_js]
     runs-on: ubuntu-latest
     steps:
