@@ -50,11 +50,30 @@ jobs:
 
           echo "JavaScript validation successful!"
 
-  build:
+   build:
     needs: [test_html, test_js]
     runs-on: ubuntu-latest
     steps:
-      - run: echo "A"
+      - uses: actions/checkout@v7
+
+      - run: mkdir build
+
+      - run: cp room_planning.html base.css build/
+
+      - run: |
+          curl -fsS \
+            --data-urlencode "input@script.js" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw" \
+            -o build/script.js
+
+      - run: mkdir build/test_data
+
+      - run: cp test.json build/test_data/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build/
 
   deploy:
     needs: build
