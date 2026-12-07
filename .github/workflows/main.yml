@@ -27,7 +27,28 @@ jobs:
   test_js:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "A"
+      - uses: actions/checkout@v7
+
+      - run: |
+          status=$(curl -sS \
+            --data-urlencode "input@script.js" \
+            -o result.txt \
+            -w "%{http_code}" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw")
+
+          cat result.txt
+
+          if grep -Eq '"errors"[[:space:]]*:' result.txt; then
+            echo "JavaScript validation failed!"
+            exit 1
+          fi
+
+          if [ "$status" != "200" ]; then
+            echo "API request failed: HTTP $status"
+            exit 1
+          fi
+
+          echo "JavaScript validation successful!"
 
   build:
     needs: [test_html, test_js]
